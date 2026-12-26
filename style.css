@@ -1,0 +1,419 @@
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+}
+
+body {
+    background: linear-gradient(135deg, #ffe6eb 0%, #f3e7ff 100%);
+    min-height: 100vh;
+    color: #333;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 16px;
+}
+
+.screen {
+    display: none;
+    width: 100%;
+    max-width: 960px;
+}
+
+.screen.active {
+    display: block;
+}
+
+.card {
+    background: rgba(255, 255, 255, 0.94);
+    border-radius: 24px;
+    padding: 20px;
+    box-shadow: 0 10px 30px rgba(255, 105, 135, 0.15);
+}
+
+/* Вход */
+.login-card {
+    max-width: 380px;
+    margin: 0 auto;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.role-selector {
+    display: flex;
+    gap: 10px;
+}
+
+.role-btn {
+    flex: 1;
+    padding: 12px;
+    border: 2px solid #ffd1dc;
+    background: #fff;
+    border-radius: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.role-btn.active {
+    background: #ff6b8b;
+    color: white;
+    border-color: #ff6b8b;
+}
+
+input {
+    width: 100%;
+    padding: 12px 16px;
+    border: 2px solid #eee;
+    border-radius: 14px;
+    font-size: 16px;
+    outline: none;
+}
+
+input:focus {
+    border-color: #ff6b8b;
+}
+
+.primary-btn {
+    background: #ff6b8b;
+    color: white;
+    border: none;
+    padding: 12px 20px;
+    border-radius: 14px;
+    font-size: 16px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.primary-btn:hover {
+    background: #ff4f75;
+}
+
+.error-text {
+    color: #e63946;
+    font-size: 14px;
+    min-height: 18px;
+}
+
+/* Шапка */
+.top-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: rgba(255, 255, 255, 0.94);
+    padding: 14px 22px;
+    border-radius: 24px;
+    margin-bottom: 20px;
+    box-shadow: 0 8px 20px rgba(255, 105, 135, 0.12);
+    gap: 10px;
+}
+
+.counter-box {
+    display: flex;
+    flex-direction: column;
+}
+
+.counter-box .label { font-size: 12px; color: #777; }
+.counter-box .days { font-size: 26px; font-weight: 800; color: #ff4f75; }
+.counter-box .sub-label { font-size: 11px; color: #999; }
+
+.sync-status {
+    font-size: 12px;
+    background: #f0fdf4;
+    color: #15803d;
+    padding: 6px 12px;
+    border-radius: 20px;
+    font-weight: 600;
+}
+
+.small-btn {
+    background: #f5f5f5;
+    border: none;
+    padding: 8px 14px;
+    border-radius: 12px;
+    cursor: pointer;
+    font-size: 13px;
+}
+
+/* Сетка */
+.content-grid {
+    display: grid;
+    grid-template-columns: 1.1fr 0.9fr;
+    gap: 20px;
+}
+
+@media (max-width: 768px) {
+    .content-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* КОМНАТА (КАК В ТОМЕ) */
+.room-wrapper {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    padding: 16px;
+}
+
+.room-hud {
+    display: flex;
+    gap: 12px;
+}
+
+.stat-pill {
+    flex: 1;
+    background: #fff8fa;
+    padding: 8px 12px;
+    border-radius: 14px;
+    border: 1px solid #ffe0e6;
+    font-size: 13px;
+}
+
+.bar {
+    height: 8px;
+    background: #eee;
+    border-radius: 10px;
+    overflow: hidden;
+    margin-top: 5px;
+}
+
+.fill {
+    height: 100%;
+    background: #ffb703;
+    transition: width 0.4s ease;
+}
+
+.fill.love {
+    background: #ff6b8b;
+}
+
+/* Сцена самой комнаты */
+.room-scene {
+    position: relative;
+    width: 100%;
+    height: 360px;
+    border-radius: 20px;
+    overflow: hidden;
+    border: 3px solid #ffd1dc;
+    /* Если закинешь свою картинку фона комнаты img/room_bg.png, она встанет поверх */
+    background-image: url('img/room_bg.png');
+    background-size: cover;
+    background-position: center;
+    user-select: none;
+}
+
+/* Стандартные обои и пол (если нет картинки room_bg.png) */
+.wall {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 72%;
+    background: repeating-linear-gradient(
+        90deg,
+        #fff5f7,
+        #fff5f7 30px,
+        #ffeef2 30px,
+        #ffeef2 60px
+    );
+    border-bottom: 6px solid #e6ccb2;
+    z-index: 1;
+}
+
+.window {
+    position: absolute;
+    top: 24px;
+    left: 24px;
+    width: 90px;
+    height: 110px;
+    background: #bae6fd;
+    border: 6px solid #fff;
+    border-radius: 12px;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.08);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-size: 32px;
+}
+
+.poster {
+    position: absolute;
+    top: 35px;
+    right: 28px;
+    background: #fff;
+    padding: 10px 14px;
+    border: 4px solid #ffb3c1;
+    border-radius: 8px;
+    font-weight: 800;
+    color: #ff4f75;
+    font-size: 14px;
+    transform: rotate(3deg);
+    box-shadow: 0 4px 8px rgba(0,0,0,0.06);
+}
+
+.floor {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    height: 28%;
+    background: linear-gradient(180deg, #ddb892 0%, #b08968 100%);
+    z-index: 1;
+}
+
+/* Облачко речи */
+.bubble {
+    position: absolute;
+    top: 16px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: #fff;
+    padding: 8px 16px;
+    border-radius: 20px;
+    font-size: 13px;
+    font-weight: 600;
+    box-shadow: 0 6px 16px rgba(0,0,0,0.12);
+    z-index: 10;
+    white-space: nowrap;
+}
+
+/* Персонаж в центре комнаты */
+.character-spot {
+    position: absolute;
+    bottom: 24px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 190px;
+    height: 250px;
+    z-index: 5;
+    display: flex;
+    justify-content: center;
+    align-items: flex-end;
+    cursor: pointer;
+    transition: transform 0.15s ease;
+}
+
+.character-spot:active {
+    transform: translateX(-50%) scale(0.95);
+}
+
+#character-sprite {
+    max-width: 100%;
+    max-height: 100%;
+    object-fit: contain;
+    filter: drop-shadow(0 8px 10px rgba(0,0,0,0.2));
+}
+
+.fallback-boy {
+    display: none;
+    font-size: 150px;
+    line-height: 1;
+    filter: drop-shadow(0 8px 10px rgba(0,0,0,0.15));
+}
+
+/* Миска на полу */
+.room-item.bowl {
+    position: absolute;
+    bottom: 18px;
+    right: 24px;
+    z-index: 6;
+    background: none;
+    border: none;
+    font-size: 46px;
+    cursor: pointer;
+    transition: transform 0.2s;
+    filter: drop-shadow(0 4px 6px rgba(0,0,0,0.2));
+}
+
+.room-item.bowl:hover {
+    transform: scale(1.15);
+}
+
+/* Нижние кнопки действий */
+.room-controls {
+    display: flex;
+    gap: 12px;
+}
+
+.control-btn {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 12px;
+    border: none;
+    border-radius: 16px;
+    background: #fff0f3;
+    color: #d6336c;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.control-btn:hover {
+    background: #ffe0e6;
+    transform: translateY(-2px);
+}
+
+/* Чат */
+.chat-section {
+    display: flex;
+    flex-direction: column;
+    height: 495px;
+}
+
+.chat-section h2 {
+    font-size: 18px;
+    margin-bottom: 12px;
+}
+
+.chat-box {
+    flex: 1;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding-right: 6px;
+    margin-bottom: 12px;
+}
+
+.msg {
+    max-width: 82%;
+    padding: 10px 14px;
+    border-radius: 16px;
+    font-size: 14px;
+    line-height: 1.4;
+    word-wrap: break-word;
+}
+
+.msg.mine {
+    align-self: flex-end;
+    background: #ff6b8b;
+    color: white;
+    border-bottom-right-radius: 4px;
+}
+
+.msg.theirs {
+    align-self: flex-start;
+    background: #f1f1f5;
+    color: #333;
+    border-bottom-left-radius: 4px;
+}
+
+.msg-meta {
+    font-size: 11px;
+    opacity: 0.75;
+    margin-bottom: 3px;
+}
+
+.chat-input-area {
+    display: flex;
+    gap: 8px;
+}

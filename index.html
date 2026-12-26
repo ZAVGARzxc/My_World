@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Наш мир 💕</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <!-- Экран входа -->
+    <div id="login-screen" class="screen active">
+        <div class="card login-card">
+            <h1>Привет 💕</h1>
+            <p>Выбери, кто заходит, и введи секретный код</p>
+            
+            <div class="role-selector">
+                <button type="button" class="role-btn active" data-user="Дмитрий">Дмитрий</button>
+                <button type="button" class="role-btn" data-user="Алина">Алина</button>
+            </div>
+
+            <input type="password" id="password-input" placeholder="Пароль (сейчас: 1610)">
+            <button id="login-btn" class="primary-btn">Войти</button>
+            <p id="login-error" class="error-text"></p>
+        </div>
+    </div>
+
+    <!-- Главный экран -->
+    <div id="main-screen" class="screen">
+        <header class="top-bar">
+            <div class="counter-box">
+                <span class="label">Мы вместе уже</span>
+                <span id="days-counter" class="days">0 дн.</span>
+                <span class="sub-label">с 16 октября 2026</span>
+            </div>
+            <div class="sync-status" id="sync-status" title="Статус базы данных">🟢 Онлайн</div>
+            <button id="logout-btn" class="small-btn">Выйти (<span id="current-user-name"></span>)</button>
+        </header>
+
+        <main class="content-grid">
+            <!-- Игровая комната как в "Томе" -->
+            <section class="card room-wrapper">
+                <!-- Шкалы сверху комнаты -->
+                <div class="room-hud">
+                    <div class="stat-pill">
+                        <span>🍕 Сытость: <b id="hunger-val">80</b>%</span>
+                        <div class="bar"><div id="hunger-bar" class="fill" style="width: 80%;"></div></div>
+                    </div>
+                    <div class="stat-pill">
+                        <span>❤️ Ласка: <b id="love-val">80</b>%</span>
+                        <div class="bar"><div id="love-bar" class="fill love" style="width: 80%;"></div></div>
+                    </div>
+                </div>
+
+                <!-- Сцена комнаты (можно положить свой фон в img/room_bg.png) -->
+                <div class="room-scene" id="room-scene">
+                    <!-- Декор комнаты (CSS + эмодзи, если нет картинки фона) -->
+                    <div class="wall">
+                        <div class="window">
+                            <div class="window-glass">☁️</div>
+                        </div>
+                        <div class="poster">16.10 ❤️</div>
+                    </div>
+                    <div class="floor"></div>
+
+                    <!-- Облачко мыслей персонажа -->
+                    <div id="action-bubble" class="bubble">Привет! Я скучал ❤️</div>
+
+                    <!-- Персонаж в полный рост по центру -->
+                    <div class="character-spot" id="character-box" title="Нажми, чтобы погладить">
+                        <img id="character-sprite" src="img/boy_idle.png" alt="Персонаж" onerror="this.style.display='none'; document.getElementById('fallback-boy').style.display='flex';">
+                        <div id="fallback-boy" class="fallback-boy">🧍‍♂️</div>
+                    </div>
+
+                    <!-- Интерактивная миска на полу -->
+                    <button id="bowl-btn" class="room-item bowl" title="Нажми, чтобы покормить">
+                        🍲
+                    </button>
+                </div>
+
+                <!-- Нижняя панель кнопок -->
+                <div class="room-controls">
+                    <button id="pet-btn" class="control-btn">
+                        <span class="icon">👋</span>
+                        <span>Погладить</span>
+                    </button>
+                    <button id="feed-btn" class="control-btn">
+                        <span class="icon">🍕</span>
+                        <span>Покормить</span>
+                    </button>
+                </div>
+            </section>
+
+            <!-- Мини-чат для двоих -->
+            <section class="card chat-section">
+                <h2>Наш чат 💬</h2>
+                <div id="chat-messages" class="chat-box"></div>
+                <form id="chat-form" class="chat-input-area">
+                    <input type="text" id="chat-input" placeholder="Написать сообщение..." autocomplete="off" required>
+                    <button type="submit" class="primary-btn">➤</button>
+                </form>
+            </section>
+        </main>
+    </div>
+
+    <!-- Подключаем Firebase SDK для мгновенной синхронизации -->
+    <script src="https://gstatic.com"></script>
+    <script src="https://gstatic.com"></script>
+    <script src="app.js"></script>
+</body>
+</html>
