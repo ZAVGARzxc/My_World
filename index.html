@@ -3,28 +3,27 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="color-scheme" content="light only">
     <title>Наш мир 💕</title>
-    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="style.css?v=9">
 </head>
 <body>
-
 
     <div id="login-screen" class="screen active">
         <div class="card login-card">
             <h1>Привет 💕</h1>
-            <p>Выбери кто заходит, и введи секретный код</p>
+            <p>Выбери, кто заходит, и введи секретный код</p>
             
             <div class="role-selector">
                 <button type="button" class="role-btn active" data-user="Дмитрий">Дмитрий</button>
                 <button type="button" class="role-btn" data-user="Алина">Алина</button>
             </div>
 
-            <input type="password" id="password-input" placeholder="Пароль?">
+            <input type="password" id="password-input" placeholder="Пароль">
             <button id="login-btn" class="primary-btn">Войти</button>
             <p id="login-error" class="error-text"></p>
         </div>
     </div>
-
 
     <div id="main-screen" class="screen">
         <header class="top-bar">
@@ -33,14 +32,12 @@
                 <span id="days-counter" class="days">0 дн.</span>
                 <span class="sub-label">с 16 октября 2026</span>
             </div>
-            <div class="sync-status" id="sync-status" title="Статус базы данных">🟢 Онлайн</div>
+            <div class="sync-status" id="sync-status">🟢 Онлайн</div>
             <button id="logout-btn" class="small-btn">Выйти (<span id="current-user-name"></span>)</button>
         </header>
 
         <main class="content-grid">
-
             <section class="card room-wrapper">
-
                 <div class="room-hud">
                     <div class="stat-pill">
                         <span>🍕 Сытость: <b id="hunger-val">80</b>%</span>
@@ -52,9 +49,7 @@
                     </div>
                 </div>
 
-
                 <div class="room-scene" id="room-scene">
-
                     <div class="wall">
                         <div class="window">
                             <div class="window-glass">☁️</div>
@@ -63,21 +58,17 @@
                     </div>
                     <div class="floor"></div>
 
-
                     <div id="action-bubble" class="bubble">Привет! Я скучал ❤️</div>
 
-
-                    <div class="character-spot" id="character-box" title="Нажми, чтобы погладить">
-                        <img id="character-sprite" src="img/boy_idle.png" alt="Персонаж" onerror="this.style.display='none'; document.getElementById('fallback-boy').style.display='flex';">
+                    <div class="character-spot anim-idle" id="character-box" title="Нажми, чтобы погладить">
+                        <img id="character-sprite" src="img/boy/idle.png" alt="Персонаж" onerror="this.style.display='none'; document.getElementById('fallback-boy').style.display='flex';">
                         <div id="fallback-boy" class="fallback-boy">🧍‍♂️</div>
                     </div>
-
 
                     <button id="bowl-btn" class="room-item bowl" title="Нажми, чтобы покормить">
                         🍲
                     </button>
                 </div>
-
 
                 <div class="room-controls">
                     <button id="pet-btn" class="control-btn">
@@ -102,7 +93,6 @@
         </main>
     </div>
 
-
-    <script src="app.js?v=8"></script>
+    <script src="app.js?v=9"></script>
 </body>
 </html>

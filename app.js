@@ -15,6 +15,7 @@ const SB_HEADERS = {
 let isCloudOnline = false;
 let currentUser = localStorage.getItem("loveApp_user") || null;
 let selectedRole = "Дмитрий";
+let animTimeout = null;
 
 let petState = {
     hunger: 80,
@@ -22,7 +23,7 @@ let petState = {
     lastUpdated: Date.now()
 };
 
-let messages = [];
+let messages = new Array();
 
 const syncStatus = document.getElementById("sync-status");
 const loginScreen = document.getElementById("login-screen");
@@ -39,6 +40,7 @@ const hungerVal = document.getElementById("hunger-val");
 const hungerBar = document.getElementById("hunger-bar");
 const loveVal = document.getElementById("love-val");
 const loveBar = document.getElementById("love-bar");
+const roomScene = document.getElementById("room-scene");
 const characterSprite = document.getElementById("character-sprite");
 const actionBubble = document.getElementById("action-bubble");
 const petBtn = document.getElementById("pet-btn");
@@ -152,21 +154,54 @@ function updatePetUI() {
     loveVal.textContent = petState.love;
     loveBar.style.width = `${petState.love}%`;
 
-    if (petState.hunger < 25) {
-        actionBubble.textContent = "Я очень хочу кушать... 🥺";
-    } else if (petState.love < 25) {
-        actionBubble.textContent = "Погладьте меня, мне грустно 😢";
+    if (!animTimeout) {
+        if (petState.hunger < 25) {
+            actionBubble.textContent = "Я очень хочу кушать... 🥺";
+        } else if (petState.love < 25) {
+            actionBubble.textContent = "Погладьте меня, мне грустно 😢";
+        } else {
+            actionBubble.textContent = "Привет! Я скучал ❤️";
+        }
     }
 }
 
-function triggerAnimation(spriteName, phrase) {
-    actionBubble.textContent = phrase;
-    characterSprite.src = `img/${spriteName}`;
+function spawnParticles(emojis) {
+    emojis.forEach((emoji, i) => {
+        setTimeout(() => {
+            const p = document.createElement("div");
+            p.className = "floating-particle";
+            p.textContent = emoji;
+            const offsetX = (Math.random() - 0.5) * 90;
+            const driftX = (Math.random() - 0.5) * 60;
+            p.style.left = `calc(50% + ${offsetX}px)`;
+            p.style.bottom = "170px";
+            p.style.setProperty("--dx", `${driftX}px`);
+            roomScene.appendChild(p);
+            setTimeout(() => p.remove(), 1200);
+        }, i * 180);
+    });
+}
 
-    setTimeout(() => {
-        characterSprite.src = "img/boy_idle.png";
+function triggerAnimation(spriteName, animClass, phrase, particles) {
+    if (animTimeout) clearTimeout(animTimeout);
+
+    actionBubble.textContent = phrase;
+    characterSprite.src = `img/boy/${spriteName}`;
+    characterBox.classList.remove("anim-idle", "anim-pet", "anim-eat", "anim-squish");
+    void characterBox.offsetWidth;
+    characterBox.classList.add(animClass);
+
+    if (particles && particles.length) {
+        spawnParticles(particles);
+    }
+
+    animTimeout = setTimeout(() => {
+        animTimeout = null;
+        characterSprite.src = "img/boy/idle.png";
+        characterBox.classList.remove("anim-pet", "anim-eat", "anim-squish");
+        characterBox.classList.add("anim-idle");
         updatePetUI();
-    }, 2500);
+    }, 2600);
 }
 
 function petCharacter() {
@@ -176,7 +211,7 @@ function petCharacter() {
         lastUpdated: Date.now()
     };
     savePetState(updated);
-    triggerAnimation("boy_pet.png", `${currentUser} гладит меня! Мур ❤️`);
+    triggerAnimation("pet.png", "anim-pet", `${currentUser} гладит меня! Мур ❤️`, ["❤️", "💕", "✨", "❤️"]);
 }
 
 function feedCharacter() {
@@ -186,7 +221,7 @@ function feedCharacter() {
         lastUpdated: Date.now()
     };
     savePetState(updated);
-    triggerAnimation("boy_eat.png", `Ням-ням! Спасибо, ${currentUser} 🍕`);
+    triggerAnimation("eat.png", "anim-eat", `Ням-ням! Спасибо, ${currentUser} 🍕`, ["🍕", "✨", "😋"]);
 }
 
 petBtn.addEventListener("click", petCharacter);
@@ -234,7 +269,7 @@ chatForm.addEventListener("submit", async (e) => {
         });
         if (!res.ok) {
             const errText = await res.text();
-            alert("Ошибка отправки в базу: " + res.status + " " + errText);
+            alert("Ошибка отправки: " + res.status + " " + errText);
         }
     } else {
         localStorage.setItem("loveApp_chat", JSON.stringify(messages));
@@ -257,7 +292,7 @@ async function syncFromCloud() {
 
         const petRows = await petRes.json();
         if (petRows && petRows.length > 0) {
-            const row = petRows[0];
+            const row = petRows.at(0);
             petState = applyTimeDecay({
                 hunger: row.hunger,
                 love: row.love,
@@ -289,7 +324,7 @@ async function initApp() {
     if (savedPet) petState = applyTimeDecay(savedPet);
     updatePetUI();
 
-    messages = JSON.parse(localStorage.getItem("loveApp_chat")) || [];
+    messages = JSON.parse(localStorage.getItem("loveApp_chat")) || new Array();
     renderChat();
 
     await syncFromCloud();
