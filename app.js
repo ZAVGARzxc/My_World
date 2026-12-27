@@ -1,7 +1,5 @@
-
 const SECRET_PASSWORD = "1610";
 const START_DATE = new Date("2026-10-16T00:00:00");
-
 
 const SB_ID = "anfjzemczcnucpztnofx";
 const SB_KEY = "sb_publishable_tkq2Mv4q1DtYlJ8bSQCX-w_NqWWsX6i";
@@ -12,7 +10,6 @@ const SB_HEADERS = {
     "Authorization": "Bearer " + SB_KEY,
     "Content-Type": "application/json"
 };
-
 
 let isCloudOnline = false;
 let currentUser = localStorage.getItem("loveApp_user") || null;
@@ -25,7 +22,6 @@ let petState = {
 };
 
 let messages = [];
-
 
 const syncStatus = document.getElementById("sync-status");
 const loginScreen = document.getElementById("login-screen");
@@ -53,26 +49,31 @@ const chatMessages = document.getElementById("chat-messages");
 const chatForm = document.getElementById("chat-form");
 const chatInput = document.getElementById("chat-input");
 
-
 async function checkCloud() {
     try {
-        const res = await fetch(`${SB_URL}/pet?id=eq.1`, { headers: SB_HEADERS });
+        const res = await fetch(`${SB_URL}/pet?id=eq.1`, {
+            headers: SB_HEADERS,
+            cache: "no-store"
+        });
         if (res.ok) {
             isCloudOnline = true;
             syncStatus.textContent = "🟢 Облако подключено";
             syncStatus.style.background = "#f0fdf4";
             syncStatus.style.color = "#15803d";
             return true;
+        } else {
+            syncStatus.textContent = `🔴 Ошибка базы: ${res.status}`;
+            syncStatus.style.background = "#fee2e2";
+            syncStatus.style.color = "#991b1b";
         }
     } catch (e) {
-        console.error("Ошибка Supabase:", e);
+        syncStatus.textContent = "🟡 Нет сети (повтор...)";
+        syncStatus.style.background = "#fef9c3";
+        syncStatus.style.color = "#854d0e";
     }
-    syncStatus.textContent = "🟡 Локальный режим";
-    syncStatus.style.background = "#fef9c3";
-    syncStatus.style.color = "#854d0e";
+    isCloudOnline = false;
     return false;
 }
-
 
 roleBtns.forEach(btn => {
     btn.addEventListener("click", () => {
@@ -101,14 +102,12 @@ logoutBtn.addEventListener("click", () => {
     loginScreen.classList.add("active");
 });
 
-
 function updateDaysCounter() {
     const now = new Date();
     const diffTime = now - START_DATE;
     const diffDays = Math.max(0, Math.floor(diffTime / (1000 * 60 * 60 * 24)));
     daysCounter.textContent = `${diffDays} дн.`;
 }
-
 
 function applyTimeDecay(state) {
     const now = Date.now();
@@ -194,7 +193,6 @@ characterBox.addEventListener("click", petCharacter);
 feedBtn.addEventListener("click", feedCharacter);
 bowlBtn.addEventListener("click", feedCharacter);
 
-
 function renderChat() {
     const wasAtBottom = chatMessages.scrollHeight - chatMessages.scrollTop <= chatMessages.clientHeight + 50;
     chatMessages.innerHTML = "";
@@ -238,14 +236,18 @@ chatForm.addEventListener("submit", async (e) => {
     }
 });
 
-
 async function syncFromCloud() {
-    if (!isCloudOnline) return;
+    if (!isCloudOnline) {
+        await checkCloud();
+        if (!isCloudOnline) return;
+    }
     try {
         const [petRes, chatRes] = await Promise.all([
-            fetch(`${SB_URL}/pet?id=eq.1`, { headers: SB_HEADERS }),
-            fetch(`${SB_URL}/chat?select=*&order=id.asc&limit=50`, { headers: SB_HEADERS })
+            fetch(`${SB_URL}/pet?id=eq.1`, { headers: SB_HEADERS, cache: "no-store" }),
+            fetch(`${SB_URL}/chat?select=*&order=id.asc&limit=50`, { headers: SB_HEADERS, cache: "no-store" })
         ]);
+
+        if (!petRes.ok || !chatRes.ok) throw new Error("Bad response");
 
         const petRows = await petRes.json();
         if (petRows && petRows.length > 0) {
@@ -264,10 +266,10 @@ async function syncFromCloud() {
             renderChat();
         }
     } catch (e) {
-        console.error("Ошибка синхронизации:", e);
+        isCloudOnline = false;
+        syncStatus.textContent = "🟡 Переподключение...";
     }
 }
-
 
 async function initApp() {
     if (!currentUser) return;
@@ -276,23 +278,19 @@ async function initApp() {
     currentUserName.textContent = currentUser;
 
     updateDaysCounter();
-    await checkCloud();
 
-    if (isCloudOnline) {
-        await syncFromCloud();
-        setInterval(syncFromCloud, 2000);
-    } else {
-        const savedPet = JSON.parse(localStorage.getItem("loveApp_pet"));
-        if (savedPet) petState = applyTimeDecay(savedPet);
-        updatePetUI();
+    const savedPet = JSON.parse(localStorage.getItem("loveApp_pet"));
+    if (savedPet) petState = applyTimeDecay(savedPet);
+    updatePetUI();
 
-        messages = JSON.parse(localStorage.getItem("loveApp_chat")) || [
-            { sender: "Дмитрий", text: "Привет! Сделал нашу комнату ❤️", time: "22:00" }
-        ];
-        renderChat();
-    }
+    messages = JSON.parse(localStorage.getItem("loveApp_chat")) || [];
+    renderChat();
+
+    await syncFromCloud();
+    setInterval(syncFromCloud, 2000);
 }
 
 if (currentUser) {
     initApp();
 }
+
