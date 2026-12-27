@@ -2,11 +2,12 @@ const SECRET_PASSWORD = "1610";
 const START_DATE = new Date("2026-10-16T00:00:00");
 
 const SB_ID = "anfjzemczcnucpztnofx";
-const SB_KEY = "sb_publishable_tkq2Mv4q1DtYlJ8bSQCX-w_NqWWsX6i";
+const SB_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImFuZmp6ZW1jemNudWNwenRub2Z4Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTgzNzI0MTMsImV4cCI6MjExMzk0ODQxM30.N99NFI_XSQtKmF3_q9vsmrYHWZACwT46tR4iyqCTujs";
 const SB_URL = "https://" + [SB_ID, "supabase", "co"].join(".") + "/rest/v1";
 
 const SB_HEADERS = {
     "apikey": SB_KEY,
+    "Authorization": "Bearer " + SB_KEY,
     "Content-Type": "application/json"
 };
 
