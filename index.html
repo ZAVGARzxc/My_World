@@ -8,7 +8,7 @@
 </head>
 <body>
 
-    <!-- Экран входа -->
+
     <div id="login-screen" class="screen active">
         <div class="card login-card">
             <h1>Привет 💕</h1>
@@ -25,7 +25,7 @@
         </div>
     </div>
 
-    <!-- Главный экран -->
+
     <div id="main-screen" class="screen">
         <header class="top-bar">
             <div class="counter-box">
@@ -38,9 +38,9 @@
         </header>
 
         <main class="content-grid">
-            <!-- Игровая комната как в "Томе" -->
+
             <section class="card room-wrapper">
-                <!-- Шкалы сверху комнаты -->
+
                 <div class="room-hud">
                     <div class="stat-pill">
                         <span>🍕 Сытость: <b id="hunger-val">80</b>%</span>
@@ -52,9 +52,9 @@
                     </div>
                 </div>
 
-                <!-- Сцена комнаты (можно положить свой фон в img/room_bg.png) -->
+
                 <div class="room-scene" id="room-scene">
-                    <!-- Декор комнаты (CSS + эмодзи, если нет картинки фона) -->
+
                     <div class="wall">
                         <div class="window">
                             <div class="window-glass">☁️</div>
@@ -63,22 +63,22 @@
                     </div>
                     <div class="floor"></div>
 
-                    <!-- Облачко мыслей персонажа -->
+
                     <div id="action-bubble" class="bubble">Привет! Я скучал ❤️</div>
 
-                    <!-- Персонаж в полный рост по центру -->
+
                     <div class="character-spot" id="character-box" title="Нажми, чтобы погладить">
                         <img id="character-sprite" src="img/boy_idle.png" alt="Персонаж" onerror="this.style.display='none'; document.getElementById('fallback-boy').style.display='flex';">
                         <div id="fallback-boy" class="fallback-boy">🧍‍♂️</div>
                     </div>
 
-                    <!-- Интерактивная миска на полу -->
+
                     <button id="bowl-btn" class="room-item bowl" title="Нажми, чтобы покормить">
                         🍲
                     </button>
                 </div>
 
-                <!-- Нижняя панель кнопок -->
+
                 <div class="room-controls">
                     <button id="pet-btn" class="control-btn">
                         <span class="icon">👋</span>
@@ -91,7 +91,6 @@
                 </div>
             </section>
 
-            <!-- Мини-чат для двоих -->
             <section class="card chat-section">
                 <h2>Наш чат 💬</h2>
                 <div id="chat-messages" class="chat-box"></div>
@@ -103,9 +102,7 @@
         </main>
     </div>
 
-    <!-- Подключаем Firebase SDK для мгновенной синхронизации -->
-    <script src="https://gstatic.com"></script>
-    <script src="https://gstatic.com"></script>
+
     <script src="app.js"></script>
 </body>
 </html>
