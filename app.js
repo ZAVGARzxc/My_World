@@ -1,26 +1,20 @@
-// --- НАСТРОЙКИ ---
-const SECRET_PASSWORD = "1610"; // Общий пароль для входа
-const START_DATE = new Date("2026-10-16T00:00:00"); // 16 октября 2026
 
-// ВСТАВЬ СЮДА ССЫЛКУ НА ТВОЮ БАЗУ FIREBASE (см. инструкцию в ответе)
-// Пока оставишь пустой — будет работать локально на одном устройстве
-const FIREBASE_DB_URL = "https://me-world-342d8-default-rtdb.firebaseio.com/"; 
+const SECRET_PASSWORD = "1610";
+const START_DATE = new Date("2026-10-16T00:00:00");
 
-// --- ИНИЦИАЛИЗАЦИЯ СИНХРОНИЗАЦИИ ---
-let db = null;
-const syncStatus = document.getElementById("sync-status");
 
-if (FIREBASE_DB_URL && typeof firebase !== "undefined") {
-    firebase.initializeApp({ databaseURL: FIREBASE_DB_URL });
-    db = firebase.database();
-    syncStatus.textContent = "🟢 Облако подключено";
-} else {
-    syncStatus.textContent = "🟡 Локальный режим";
-    syncStatus.style.background = "#fef9c3";
-    syncStatus.style.color = "#854d0e";
-}
+const SB_ID = "anfjzemczcnucpztnofx";
+const SB_KEY = "sb_publishable_tkq2Mv4q1DtYlJ8bSQCX-w_NqWWsX6i";
+const SB_URL = "https://" + [SB_ID, "supabase", "co"].join(".") + "/rest/v1";
 
-// --- СОСТОЯНИЕ ---
+const SB_HEADERS = {
+    "apikey": SB_KEY,
+    "Authorization": "Bearer " + SB_KEY,
+    "Content-Type": "application/json"
+};
+
+
+let isCloudOnline = false;
 let currentUser = localStorage.getItem("loveApp_user") || null;
 let selectedRole = "Дмитрий";
 
@@ -32,7 +26,8 @@ let petState = {
 
 let messages = [];
 
-// --- ЭЛЕМЕНТЫ DOM ---
+
+const syncStatus = document.getElementById("sync-status");
 const loginScreen = document.getElementById("login-screen");
 const mainScreen = document.getElementById("main-screen");
 const roleBtns = document.querySelectorAll(".role-btn");
@@ -58,7 +53,27 @@ const chatMessages = document.getElementById("chat-messages");
 const chatForm = document.getElementById("chat-form");
 const chatInput = document.getElementById("chat-input");
 
-// --- ВХОД И ВЫХОД ---
+
+async function checkCloud() {
+    try {
+        const res = await fetch(`${SB_URL}/pet?id=eq.1`, { headers: SB_HEADERS });
+        if (res.ok) {
+            isCloudOnline = true;
+            syncStatus.textContent = "🟢 Облако подключено";
+            syncStatus.style.background = "#f0fdf4";
+            syncStatus.style.color = "#15803d";
+            return true;
+        }
+    } catch (e) {
+        console.error("Ошибка Supabase:", e);
+    }
+    syncStatus.textContent = "🟡 Локальный режим";
+    syncStatus.style.background = "#fef9c3";
+    syncStatus.style.color = "#854d0e";
+    return false;
+}
+
+
 roleBtns.forEach(btn => {
     btn.addEventListener("click", () => {
         roleBtns.forEach(b => b.classList.remove("active"));
@@ -86,23 +101,23 @@ logoutBtn.addEventListener("click", () => {
     loginScreen.classList.add("active");
 });
 
-// --- СЧЁТЧИК ДНЕЙ ---
+
 function updateDaysCounter() {
     const now = new Date();
     const diffTime = now - START_DATE;
-    const diffDays = Math.floor(diffTime / (1000 * 60 * 60 * 24));
+    const diffDays = Math.max(0, Math.floor(diffTime / (1000 * 60 * 60 * 24)));
     daysCounter.textContent = `${diffDays} дн.`;
 }
 
-// --- ЛОГИКА ГОЛОДАНИЯ В РЕАЛЬНОМ ВРЕМЕНИ ---
+
 function applyTimeDecay(state) {
     const now = Date.now();
     const hoursPassed = (now - (state.lastUpdated || now)) / (1000 * 60 * 60);
-    
-    if (hoursPassed > 0.05) { // Пересчитываем, если прошло больше 3 минут
-        const hungerLoss = Math.floor(hoursPassed * 4); // -4% сытости в час
-        const loveLoss = Math.floor(hoursPassed * 3);   // -3% ласки в час
-        
+
+    if (hoursPassed > 0.05) {
+        const hungerLoss = Math.floor(hoursPassed * 4);
+        const loveLoss = Math.floor(hoursPassed * 3);
+
         if (hungerLoss > 0 || loveLoss > 0) {
             state.hunger = Math.max(0, state.hunger - hungerLoss);
             state.love = Math.max(0, state.love - loveLoss);
@@ -113,13 +128,21 @@ function applyTimeDecay(state) {
     return state;
 }
 
-function savePetState(state) {
+async function savePetState(state) {
     petState = state;
-    if (db) {
-        db.ref("pet").set(petState);
+    updatePetUI();
+    if (isCloudOnline) {
+        await fetch(`${SB_URL}/pet?id=eq.1`, {
+            method: "PATCH",
+            headers: SB_HEADERS,
+            body: JSON.stringify({
+                hunger: petState.hunger,
+                love: petState.love,
+                last_updated: petState.lastUpdated
+            })
+        });
     } else {
         localStorage.setItem("loveApp_pet", JSON.stringify(petState));
-        updatePetUI();
     }
 }
 
@@ -129,7 +152,6 @@ function updatePetUI() {
     loveVal.textContent = petState.love;
     loveBar.style.width = `${petState.love}%`;
 
-    // Меняем фразу в зависимости от состояния, если не идёт анимация
     if (petState.hunger < 25) {
         actionBubble.textContent = "Я очень хочу кушать... 🥺";
     } else if (petState.love < 25) {
@@ -140,7 +162,7 @@ function updatePetUI() {
 function triggerAnimation(spriteName, phrase) {
     actionBubble.textContent = phrase;
     characterSprite.src = `img/${spriteName}`;
-    
+
     setTimeout(() => {
         characterSprite.src = "img/boy_idle.png";
         updatePetUI();
@@ -172,8 +194,9 @@ characterBox.addEventListener("click", petCharacter);
 feedBtn.addEventListener("click", feedCharacter);
 bowlBtn.addEventListener("click", feedCharacter);
 
-// --- ЧАТ ---
+
 function renderChat() {
+    const wasAtBottom = chatMessages.scrollHeight - chatMessages.scrollTop <= chatMessages.clientHeight + 50;
     chatMessages.innerHTML = "";
     messages.forEach(msg => {
         const div = document.createElement("div");
@@ -185,10 +208,12 @@ function renderChat() {
         `;
         chatMessages.appendChild(div);
     });
-    chatMessages.scrollTop = chatMessages.scrollHeight;
+    if (wasAtBottom) {
+        chatMessages.scrollTop = chatMessages.scrollHeight;
+    }
 }
 
-chatForm.addEventListener("submit", (e) => {
+chatForm.addEventListener("submit", async (e) => {
     e.preventDefault();
     const text = chatInput.value.trim();
     if (!text) return;
@@ -197,44 +222,65 @@ chatForm.addEventListener("submit", (e) => {
     const time = now.toTimeString().slice(0, 5);
     const newMsg = { sender: currentUser, text: text, time: time };
 
-    if (db) {
-        db.ref("chat").push(newMsg);
-    } else {
-        messages.push(newMsg);
-        localStorage.setItem("loveApp_chat", JSON.stringify(messages));
-        renderChat();
-    }
-
     chatInput.value = "";
+    messages.push(newMsg);
+    renderChat();
+    chatMessages.scrollTop = chatMessages.scrollHeight;
+
+    if (isCloudOnline) {
+        await fetch(`${SB_URL}/chat`, {
+            method: "POST",
+            headers: SB_HEADERS,
+            body: JSON.stringify(newMsg)
+        });
+    } else {
+        localStorage.setItem("loveApp_chat", JSON.stringify(messages));
+    }
 });
 
-// --- ЗАПУСК И ПОДПИСКА НА ОБЛАКО ---
-function initApp() {
+
+async function syncFromCloud() {
+    if (!isCloudOnline) return;
+    try {
+        const [petRes, chatRes] = await Promise.all([
+            fetch(`${SB_URL}/pet?id=eq.1`, { headers: SB_HEADERS }),
+            fetch(`${SB_URL}/chat?select=*&order=id.asc&limit=50`, { headers: SB_HEADERS })
+        ]);
+
+        const petRows = await petRes.json();
+        if (petRows && petRows.length > 0) {
+            const row = petRows[0];
+            petState = applyTimeDecay({
+                hunger: row.hunger,
+                love: row.love,
+                lastUpdated: Number(row.last_updated)
+            });
+            updatePetUI();
+        }
+
+        const serverMsgs = await chatRes.json();
+        if (Array.isArray(serverMsgs) && serverMsgs.length !== messages.length) {
+            messages = serverMsgs;
+            renderChat();
+        }
+    } catch (e) {
+        console.error("Ошибка синхронизации:", e);
+    }
+}
+
+
+async function initApp() {
     if (!currentUser) return;
     loginScreen.classList.remove("active");
     mainScreen.classList.add("active");
     currentUserName.textContent = currentUser;
-    
+
     updateDaysCounter();
+    await checkCloud();
 
-    if (db) {
-        // Слушаем изменения персонажа в реальном времени
-        db.ref("pet").on("value", (snapshot) => {
-            const data = snapshot.val();
-            if (data) {
-                petState = applyTimeDecay(data);
-                updatePetUI();
-            } else {
-                savePetState(petState);
-            }
-        });
-
-        // Слушаем новые сообщения в реальном времени
-        db.ref("chat").limitToLast(50).on("value", (snapshot) => {
-            const data = snapshot.val();
-            messages = data ? Object.values(data) : [];
-            renderChat();
-        });
+    if (isCloudOnline) {
+        await syncFromCloud();
+        setInterval(syncFromCloud, 2000);
     } else {
         const savedPet = JSON.parse(localStorage.getItem("loveApp_pet"));
         if (savedPet) petState = applyTimeDecay(savedPet);
@@ -245,12 +291,6 @@ function initApp() {
         ];
         renderChat();
     }
-
-    // Проверяем голод каждую минуту, пока вкладка открыта
-    setInterval(() => {
-        petState = applyTimeDecay(petState);
-        updatePetUI();
-    }, 60000);
 }
 
 if (currentUser) {
