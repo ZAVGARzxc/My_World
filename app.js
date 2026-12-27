@@ -7,7 +7,6 @@ const SB_URL = "https://" + [SB_ID, "supabase", "co"].join(".") + "/rest/v1";
 
 const SB_HEADERS = {
     "apikey": SB_KEY,
-    "Authorization": "Bearer " + SB_KEY,
     "Content-Type": "application/json"
 };
 
