@@ -8,7 +8,8 @@ const SB_URL = "https://" + [SB_ID, "supabase", "co"].join(".") + "/rest/v1";
 const SB_HEADERS = {
     "apikey": SB_KEY,
     "Authorization": "Bearer " + SB_KEY,
-    "Content-Type": "application/json"
+    "Content-Type": "application/json",
+    "Prefer": "return=minimal"
 };
 
 let isCloudOnline = false;
@@ -226,11 +227,15 @@ chatForm.addEventListener("submit", async (e) => {
     chatMessages.scrollTop = chatMessages.scrollHeight;
 
     if (isCloudOnline) {
-        await fetch(`${SB_URL}/chat`, {
+        const res = await fetch(`${SB_URL}/chat`, {
             method: "POST",
             headers: SB_HEADERS,
             body: JSON.stringify(newMsg)
         });
+        if (!res.ok) {
+            const errText = await res.text();
+            alert("Ошибка отправки в базу: " + res.status + " " + errText);
+        }
     } else {
         localStorage.setItem("loveApp_chat", JSON.stringify(messages));
     }
@@ -244,7 +249,7 @@ async function syncFromCloud() {
     try {
         const [petRes, chatRes] = await Promise.all([
             fetch(`${SB_URL}/pet?select=*`, { headers: SB_HEADERS, cache: "no-store" }),
-            fetch(`${SB_URL}/chat?select=*`, { headers: SB_HEADERS, cache: "no-store" })
+            fetch(`${SB_URL}/chat?select=*&order=id.asc`, { headers: SB_HEADERS, cache: "no-store" })
         ]);
 
         if (!petRes.ok) throw new Error(`Pet ${petRes.status}`);
