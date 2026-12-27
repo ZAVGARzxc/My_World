@@ -51,7 +51,7 @@ const chatInput = document.getElementById("chat-input");
 
 async function checkCloud() {
     try {
-        const res = await fetch(`${SB_URL}/pet?id=eq.1`, {
+        const res = await fetch(`${SB_URL}/pet?select=*`, {
             headers: SB_HEADERS,
             cache: "no-store"
         });
@@ -62,12 +62,12 @@ async function checkCloud() {
             syncStatus.style.color = "#15803d";
             return true;
         } else {
-            syncStatus.textContent = `🔴 Ошибка базы: ${res.status}`;
+            syncStatus.textContent = `🔴 Код: ${res.status}`;
             syncStatus.style.background = "#fee2e2";
             syncStatus.style.color = "#991b1b";
         }
     } catch (e) {
-        syncStatus.textContent = "🟡 Нет сети (повтор...)";
+        syncStatus.textContent = "🟡 Нет сети";
         syncStatus.style.background = "#fef9c3";
         syncStatus.style.color = "#854d0e";
     }
@@ -243,11 +243,12 @@ async function syncFromCloud() {
     }
     try {
         const [petRes, chatRes] = await Promise.all([
-            fetch(`${SB_URL}/pet?id=eq.1`, { headers: SB_HEADERS, cache: "no-store" }),
-            fetch(`${SB_URL}/chat?select=*&order=id.asc&limit=50`, { headers: SB_HEADERS, cache: "no-store" })
+            fetch(`${SB_URL}/pet?select=*`, { headers: SB_HEADERS, cache: "no-store" }),
+            fetch(`${SB_URL}/chat?select=*`, { headers: SB_HEADERS, cache: "no-store" })
         ]);
 
-        if (!petRes.ok || !chatRes.ok) throw new Error("Bad response");
+        if (!petRes.ok) throw new Error(`Pet ${petRes.status}`);
+        if (!chatRes.ok) throw new Error(`Chat ${chatRes.status}`);
 
         const petRows = await petRes.json();
         if (petRows && petRows.length > 0) {
@@ -267,7 +268,7 @@ async function syncFromCloud() {
         }
     } catch (e) {
         isCloudOnline = false;
-        syncStatus.textContent = "🟡 Переподключение...";
+        syncStatus.textContent = `🟡 Сбой: ${e.message}`;
     }
 }
 
@@ -293,4 +294,3 @@ async function initApp() {
 if (currentUser) {
     initApp();
 }
-
