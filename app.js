@@ -67,7 +67,7 @@ async function checkCloud() {
             syncStatus.style.color = "#991b1b";
         }
     } catch (e) {
-        syncStatus.textContent = "🟡 Нет сети";
+        syncStatus.textContent = "🟡 " + e.message;
         syncStatus.style.background = "#fef9c3";
         syncStatus.style.color = "#854d0e";
     }
